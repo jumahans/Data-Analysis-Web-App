@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Plot Columns - Data Analytics</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <style>
+    body {
+      background: linear-gradient(135deg, #0a0f1a 0%, #001f3f 100%);
+      font-family: 'Fira Mono', 'JetBrains Mono', 'Menlo', 'Monaco', monospace;
+      color: #33ffb2;
+    }
+    .neon {
+      text-shadow: 0 0 8px #00ffcc, 0 0 16px #66ff66;
+      color: #33ffb2;
+    }
+    .neon-btn {
+      box-shadow: 0 0 8px #00ffcc, 0 0 16px #66ff66;
+      background: linear-gradient(90deg, #00ffcc 0%, #66ff66 100%);
+      color: #0a0f1a;
+    }
+    .neon-btn:hover {
+      filter: brightness(1.2);
+      box-shadow: 0 0 16px #00ffcc, 0 0 32px #66ff66;
+    }
+    .section {
+      background: #0a0f1a;
+      border: 1px solid #00ffcc;
+      border-radius: 0.5rem;
+      margin-bottom: 2rem;
+      padding: 1.5rem;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Navbar -->
+  <nav class="flex items-center justify-between px-8 py-4 bg-opacity-80 bg-black border-b border-blue-900">
+    <div class="flex items-center space-x-2">
+      <span class="text-2xl font-bold neon">DA</span>
+      <span class="text-lg font-mono text-blue-300">Data Analytics</span>
+    </div>
+    <div class="space-x-4">
+      <a href="{% url 'home' %}" class="text-blue-200 hover:text-neon transition font-mono">Dashboard</a>
+      <a href="{% url 'my_files' %}" class="text-blue-200 hover:text-neon transition font-mono">My Files</a>
+      <a href="{% url 'logout' %}" class="text-blue-200 hover:text-neon transition font-mono">Logout</a>
+    </div>
+  </nav>
+
+  <main class="flex-1 w-full max-w-4xl mx-auto py-10 px-4 md:px-0">
+    <h1 class="text-3xl font-bold neon mb-8">Plot Columns</h1>
+    {% if eda_results_list %}
+    <div class="section mb-6">
+      <h2 class="text-xl font-bold neon mb-4">EDA Summary (Mean, Median, Mode)</h2>
+      <table class="table-auto w-full mb-6">
+        <thead>
+          <tr>
+            <th>Column</th>
+            <th>Mean</th>
+            <th>Median</th>
+            <th>Mode</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for result in eda_results_list %}
+          <tr>
+            <td>{{ result.col }}</td>
+            <td>{{ result.mean }}</td>
+            <td>{{ result.median }}</td>
+            <td>
+              {% if result.mode != 'N/A' %}
+                {{ result.mode|join:', ' }}
+              {% else %}
+                N/A
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+    <div class="section mb-6">
+      <form method="post">
+        {% csrf_token %}
+        <div class="mb-4">
+          <label class="block mb-2 text-blue-200 font-mono">Select columns to plot:</label>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
+            {% for col in columns %}
+            <label class="flex items-center space-x-2">
+              <input type="checkbox" name="plot_columns" value="{{ col }}" class="form-checkbox text-neon" />
+              <span class="font-mono">{{ col }}</span>
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+        <div class="mb-4">
+          <label class="block mb-2 text-blue-200 font-mono">Select plot type:</label>
+          <select name="plot_type" class="input-dark px-2 py-1 rounded">
+            <option value="bar">Bar Chart</option>
+            <option value="hist">Histogram</option>
+            <option value="pie">Pie Chart</option>
+            <option value="line">Line Chart</option>
+          </select>
+        </div>
+        <div class="flex justify-between mt-8">
+          <a href="{% url 'eda_results' %}" class="neon-btn px-6 py-2 rounded font-bold">Back</a>
+          {% if file_id %}
+          <a href="{% url 'download_pdf' file_id %}" class="neon-btn px-6 py-2 rounded font-bold">Download PDF Report</a>
+          {% endif %}
+        </div>
+      </form>
+    </div>
+    {% if plots %}
+    <div class="section mb-6">
+      <h2 class="text-xl font-bold neon mb-4">Generated Plots</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {% for plot in plots %}
+        <div class="mb-4">
+          <h3 class="text-blue-200 font-mono mb-2">{{ plot.col }}</h3>
+          <img src="data:image/png;base64,{{ plot.img }}" alt="Plot for {{ plot.col }}" class="w-full rounded shadow-lg" />
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </main>
+
+  <footer class="w-full py-6 bg-opacity-80 bg-black border-t border-blue-900 flex flex-col md:flex-row items-center justify-between px-8 text-blue-300 font-mono mt-8">
+    <div>&copy; {{ year|default:2024 }} Data Analytics</div>
+    <div class="space-x-6 mt-2 md:mt-0">
+      <a href="/about/" class="hover:text-neon">About</a>
+      <a href="/contact/" class="hover:text-neon">Contact</a>
+      <a href="/terms/" class="hover:text-neon">Terms</a>
+    </div>
+  </footer>
+</body>
+</html> 

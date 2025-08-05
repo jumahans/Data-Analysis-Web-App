@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EDA Options - Data Analytics</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <style>
+    body {
+      background: linear-gradient(135deg, #0a0f1a 0%, #001f3f 100%);
+      font-family: 'Fira Mono', 'JetBrains Mono', 'Menlo', 'Monaco', monospace;
+      color: #33ffb2;
+    }
+    .neon {
+      text-shadow: 0 0 8px #00ffcc, 0 0 16px #66ff66;
+      color: #33ffb2;
+    }
+    .neon-btn {
+      box-shadow: 0 0 8px #00ffcc, 0 0 16px #66ff66;
+      background: linear-gradient(90deg, #00ffcc 0%, #66ff66 100%);
+      color: #0a0f1a;
+    }
+    .neon-btn:hover {
+      filter: brightness(1.2);
+      box-shadow: 0 0 16px #00ffcc, 0 0 32px #66ff66;
+    }
+    .section {
+      background: #0a0f1a;
+      border: 1px solid #00ffcc;
+      border-radius: 0.5rem;
+      margin-bottom: 2rem;
+      padding: 1.5rem;
+    }
+    table {
+      background: #001f3f;
+      color: #33ffb2;
+    }
+    th, td {
+      border: 1px solid #00ffcc;
+      padding: 0.5rem;
+    }
+    th {
+      background: #0a0f1a;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Navbar -->
+  <nav class="flex items-center justify-between px-8 py-4 bg-opacity-80 bg-black border-b border-blue-900">
+    <div class="flex items-center space-x-2">
+      <span class="text-2xl font-bold neon">DA</span>
+      <span class="text-lg font-mono text-blue-300">Data Analytics</span>
+    </div>
+    <div class="space-x-4">
+      <a href="{% url 'home' %}" class="text-blue-200 hover:text-neon transition font-mono">Dashboard</a>
+      <a href="{% url 'my_files' %}" class="text-blue-200 hover:text-neon transition font-mono">My Files</a>
+      <a href="{% url 'logout' %}" class="text-blue-200 hover:text-neon transition font-mono">Logout</a>
+    </div>
+  </nav>
+
+  <main class="flex-1 w-full max-w-4xl mx-auto py-10 px-4 md:px-0">
+    <h1 class="text-3xl font-bold neon mb-8">Exploratory Data Analysis (EDA)</h1>
+    <div class="section mb-6">
+      <h2 class="text-xl font-bold neon mb-2">Cleaned DataFrame Info</h2>
+      <pre class="text-blue-200 text-sm">{{ info }}</pre>
+    </div>
+    <div class="section mb-6">
+      <h2 class="text-xl font-bold neon mb-2">Summary Statistics (.describe())</h2>
+      <div class="overflow-x-auto">{{ describe|safe }}</div>
+    </div>
+    <div class="section mb-6">
+      <h2 class="text-xl font-bold neon mb-2">Missing Value Statistics</h2>
+      <table class="table-auto w-full">
+        <thead>
+          <tr>
+            <th>Column</th>
+            <th>Missing Values</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for col, missing in missing_stats.items %}
+          <tr>
+            <td>{{ col }}</td>
+            <td>{{ missing }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="section mb-6">
+      <h2 class="text-xl font-bold neon mb-2">Head (First 5 Rows)</h2>
+      <div class="overflow-x-auto">{{ head|safe }}</div>
+    </div>
+    <div class="section mb-6">
+      <h2 class="text-xl font-bold neon mb-2">Tail (Last 5 Rows)</h2>
+      <div class="overflow-x-auto">{{ tail|safe }}</div>
+    </div>
+    <div class="section mb-6">
+      <h2 class="text-xl font-bold neon mb-2">Select Columns for EDA</h2>
+      <form method="post" action="{% url 'eda_results' %}">
+        {% csrf_token %}
+        <div class="mb-4">
+          <label class="block mb-2 text-blue-200 font-mono">Select columns to analyze:</label>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
+            {% for col in columns %}
+            <label class="flex items-center space-x-2">
+              <input type="checkbox" name="eda_columns" value="{{ col }}" class="form-checkbox text-neon" />
+              <span class="font-mono">{{ col }}</span>
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+        <div class="mb-4">
+          <label class="block mb-2 text-blue-200 font-mono">Select EDA type:</label>
+          <select name="eda_type" class="input-dark px-2 py-1 rounded">
+            <option value="basic">Basic Stats (mean, median, mode)</option>
+            <option value="rfm">RFM Analysis (for sales data)</option>
+          </select>
+        </div>
+        <div class="flex justify-between mt-6">
+          <a href="{% url 'handle_missing_values' %}" class="neon-btn px-6 py-2 rounded font-bold">Back</a>
+          <button type="submit" class="neon-btn px-6 py-2 rounded font-bold">Next</button>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <footer class="w-full py-6 bg-opacity-80 bg-black border-t border-blue-900 flex flex-col md:flex-row items-center justify-between px-8 text-blue-300 font-mono mt-8">
+    <div>&copy; {{ year|default:2024 }} Data Analytics</div>
+    <div class="space-x-6 mt-2 md:mt-0">
+      <a href="/about/" class="hover:text-neon">About</a>
+      <a href="/contact/" class="hover:text-neon">Contact</a>
+      <a href="/terms/" class="hover:text-neon">Terms</a>
+    </div>
+  </footer>
+</body>
+</html> 
